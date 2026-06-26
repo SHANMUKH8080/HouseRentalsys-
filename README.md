@@ -181,3 +181,13 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///renteasy.db'  # ← Switch to
 ## 📄 License
 
 This project is for educational/demo purposes. Feel free to extend and adapt it for your own use.
+<img width="951" height="437" alt="Screenshot 2026-06-25 123426" src="https://github.com/user-attachments/assets/c4dd0157-f90f-4b09-ad9a-77ca84824cdb" />
+<img width="693" height="373" alt="Screenshot 2026-06-25 123446" src="https://github.com/user-attachments/assets/79168bcb-00b6-4fa9-90cc-3df956d10924" />
+<img width="411" height="248" alt="image" src="https://github.com/user-attachments/assets/9018a5b8-bb57-4007-8f9b-baab26c5c60f" />
+<img width="416" height="226" alt="image" src="https://github.com/user-attachments/assets/414309b4-abf1-4162-98a0-4cc399fef54d" />
+<img width="419" height="220" alt="image" src="https://github.com/user-attachments/assets/0e481b24-613b-4b03-8997-48879f861a11" />
+
+
+
+
+
