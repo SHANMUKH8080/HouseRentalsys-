@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RentEasy - House Rental System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; }
+
+    /* NAV */
+    .nav {
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo i { color: #1D9E75; font-size: 24px; }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-links button {
+      background: transparent;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #333;
+      transition: all 0.2s;
+    }
+    .nav-links button:hover { background: #f0f0f0; }
+    .nav-links button.active {
+      background: #1D9E75;
+      border-color: #1D9E75;
+      color: white;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #085041 0%, #1D9E75 100%);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .hero h1 { font-size: 30px; font-weight: 600; color: white; margin-bottom: 0.5rem; }
+    .hero p { color: #9FE1CB; font-size: 15px; margin-bottom: 1.5rem; }
+    .search-box {
+      background: white;
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      gap: 8px;
+      max-width: 750px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+    .search-box input,
+    .search-box select {
+      flex: 1;
+      min-width: 140px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 14px;
+      background: #f9f9f9;
+      color: #333;
+      outline: none;
+    }
+    .search-box input:focus,
+    .search-box select:focus { border-color: #1D9E75; }
+    .search-box button {
+      background: #1D9E75;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 22px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .search-box button:hover { background: #0F6E56; }
+
+    /* PAGES */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* SECTION */
+    .section { padding: 1.5rem 2rem; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .section-header h2 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-header h2 i { color: #1D9E75; }
+    .section-header a { font-size: 13px; color: #1D9E75; cursor: pointer; text-decoration: none; }
+    .section-header a:hover { text-decoration: underline; }
+
+    /* STATS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .stat {
+      background: white;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      border: 1px solid #eee;
+    }
+    .stat-num { font-size: 24px; font-weight: 600; color: #1D9E75; }
+    .stat-label { font-size: 12px; color: #777; margin-top: 4px; }
+
+    /* CARDS */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .card:hover { border-color: #1D9E75; box-shadow: 0 4px 16px rgba(29,158,117,0.1); }
+    .card-img {
+      width: 100%;
+      height: 150px;
+      overflow: hidden;
+      position: relative;
+    }
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .card:hover .card-img img { transform: scale(1.05); }
+    .card-img .img-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(29,158,117,0.9);
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+    .card-body { padding: 12px; }
+    .card-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+    .card-loc {
+      font-size: 12px;
+      color: #777;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; }
+    .card-price { font-size: 15px; font-weight: 600; color: #0F6E56; }
+    .card-price span { font-size: 11px; color: #999; font-weight: 400; }
+    .badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: #E1F5EE;
+      color: #085041;
+      font-weight: 500;
+    }
+    .badge.wifi  { background: #E6F1FB; color: #042C53; }
+    .badge.park  { background: #FAEEDA; color: #412402; }
+    .badge.active-badge { background: #E1F5EE; color: #085041; }
+
+    /* BOOK BUTTON */
+    .book-btn {
+      margin-top: 10px;
+      width: 100%;
+      background: #1D9E75;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .book-btn:hover { background: #0F6E56; }
+
+    /* AI SECTION */
+    .ai-box {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .ai-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.2rem; }
+    .ai-icon {
+      width: 42px;
+      height: 42px;
+      background: #E1F5EE;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ai-icon i { color: #1D9E75; font-size: 20px; }
+    .ai-header-text h3 { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+    .ai-header-text p { font-size: 12px; color: #777; margin-top: 2px; }
+    .ai-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.2rem;
+    }
+    .ai-form label { font-size: 12px; color: #555; display: block; margin-bottom: 5px; font-weight: 500; }
+    .ai-form select,
+    .ai-form input {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #f9f9f9;
+      color: #333;
+      outline: none;
+    }
+    .ai-form select:focus,
+    .ai-form input:focus { border-color: #1D9E75; }
+    .ai-btn {
+      background: #1D9E75;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .ai-btn:hover { background: #0F6E56; }
+    .ai-result { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid #eee; display: none; }
+    .ai-result.show { display: block; }
+    .ai-result-title { font-size: 13px; color: #777; margin-bottom: 12px; }
+    .ai-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .ai-card {
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid #eee;
+    }
+    .ai-card-name { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+    .ai-card-loc { font-size: 12px; color: #777; display: flex; align-items: center; gap: 4px; }
+    .ai-card-price { font-size: 14px; font-weight: 600; color: #0F6E56; margin-top: 8px; }
+    .match-bar { height: 5px; background: #e0e0e0; border-radius: 3px; margin-top: 10px; }
+    .match-fill { height: 5px; background: #1D9E75; border-radius: 3px; }
+    .match-label { font-size: 11px; color: #1D9E75; margin-top: 4px; font-weight: 500; }
+
+    /* OWNER FORM */
+    .form-box {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 600px;
+    }
+    .form-box h3 { font-size: 16px; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+    .form-box h3 i { color: #1D9E75; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { font-size: 13px; color: #555; display: block; margin-bottom: 5px; font-weight: 500; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 14px;
+      background: #f9f9f9;
+      color: #333;
+      outline: none;
+      font-family: inherit;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: #1D9E75; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .submit-btn {
+      background: #1D9E75;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .submit-btn:hover { background: #0F6E56; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1D9E75;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 999;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .toast.show { display: flex; }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      align-items: center;
+    }
+    .filter-bar select,
+    .filter-bar input {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      background: white;
+      color: #333;
+      outline: none;
+    }
+    .filter-bar select:focus,
+    .filter-bar input:focus { border-color: #1D9E75; }
+
+    /* LOGIN / REGISTER */
+    .auth-box {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 400px;
+      margin: 2rem auto;
+    }
+    .auth-box h3 { font-size: 18px; font-weight: 600; margin-bottom: 1.5rem; text-align: center; }
+    .auth-tabs { display: flex; margin-bottom: 1.5rem; border-bottom: 1px solid #eee; }
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      color: #777;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .auth-tab.active { color: #1D9E75; border-bottom-color: #1D9E75; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav">
+  <div class="logo">
+    <i class="ti ti-building-estate"></i> RentEasy
+  </div>
+  <div class="nav-links">
+    <button onclick="showPage('home')" id="tab-home" class="active">
+      <i class="ti ti-home"></i> Home
+    </button>
+    <button onclick="showPage('listings')" id="tab-listings">
+      <i class="ti ti-list"></i> Listings
+    </button>
+    <button onclick="showPage('ai')" id="tab-ai">
+      <i class="ti ti-cpu"></i> AI Suggest
+    </button>
+    <button onclick="showPage('post')" id="tab-post">
+      <i class="ti ti-plus"></i> Post House
+    </button>
+    <button onclick="showPage('dashboard')" id="tab-dashboard">
+      <i class="ti ti-layout-dashboard"></i> Dashboard
+    </button>
+    <button onclick="showPage('login')" id="tab-login">
+      <i class="ti ti-user"></i> Login
+    </button>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <i class="ti ti-check"></i>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<!-- ===================== HOME PAGE ===================== -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <h1>Find your perfect home in Hyderabad</h1>
+    <p>Browse thousands of verified rental properties with smart AI recommendations</p>
+    <div class="search-box">
+      <input type="text" placeholder="Search location, e.g. Banjara Hills" />
+      <select>
+        <option>Any BHK</option>
+        <option>1 BHK</option>
+        <option>2 BHK</option>
+        <option>3 BHK</option>
+      </select>
+      <select>
+        <option>Any budget</option>
+        <option>Under ₹10,000</option>
+        <option>₹10k – ₹20k</option>
+        <option>₹20k – ₹40k</option>
+        <option>Above ₹40k</option>
+      </select>
+      <button onclick="showPage('listings')">
+        <i class="ti ti-search"></i> Search
+      </button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="stats">
+      <div class="stat"><div class="stat-num">1,240</div><div class="stat-label">Listed properties</div></div>
+      <div class="stat"><div class="stat-num">860</div><div class="stat-label">Happy tenants</div></div>
+      <div class="stat"><div class="stat-num">320</div><div class="stat-label">Verified owners</div></div>
+      <div class="stat"><div class="stat-num">4.8 ★</div><div class="stat-label">Average rating</div></div>
+    </div>
+
+    <div class="section-header">
+      <h2><i class="ti ti-star"></i> Featured properties</h2>
+      <a onclick="showPage('listings')">View all →</a>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=400&q=80" alt="Spacious 2 BHK Flat"><span class="img-badge">Featured</span></div>
+        <div class="card-body">
+          <div class="card-title">Spacious 2 BHK Flat</div>
+          <div class="card-loc"><i class="ti ti-map-pin"></i> Banjara Hills, Hyd</div>
+          <div class="card-meta"><div class="card-price">₹18,000 <span>/month</span></div></div>
+          <div class="badges"><span class="badge">2 BHK</span><span class="badge wifi">WiFi</span><span class="badge park">Parking</span></div>
+          <button class="book-btn" onclick="bookHouse('Spacious 2 BHK Flat')">Book Now</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1560185127-6a9a6a6f99b7?w=400&q=80" alt="Modern 1 BHK Studio"><span class="img-badge">Popular</span></div>
+        <div class="card-body">
+          <div class="card-title">Modern 1 BHK Studio</div>
+          <div class="card-loc"><i class="ti ti-map-pin"></i> Madhapur, Hyd</div>
+          <div class="card-meta"><div class="card-price">₹9,500 <span>/month</span></div></div>
+          <div class="badges"><span class="badge">1 BHK</span><span class="badge wifi">WiFi</span></div>
+          <button class="book-btn" onclick="bookHouse('Modern 1 BHK Studio')">Book Now</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=400&q=80" alt="3 BHK with Terrace"><span class="img-badge">Premium</span></div>
+        <div class="card-body">
+          <div class="card-title">3 BHK with Terrace</div>
+          <div class="card-loc"><i class="ti ti-map-pin"></i> Jubilee Hills, Hyd</div>
+          <div class="card-meta"><div class="card-price">₹32,000 <span>/month</span></div></div>
+          <div class="badges"><span class="badge">3 BHK</span><span class="badge park">Parking</span></div>
+          <button class="book-btn" onclick="bookHouse('3 BHK with Terrace')">Book Now</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=400&q=80" alt="Cozy 1 BHK Near Metro"><span class="img-badge">New</span></div>
+        <div class="card-body">
+          <div class="card-title">Cozy 1 BHK Near Metro</div>
+          <div class="card-loc"><i class="ti ti-map-pin"></i> Hitech City, Hyd</div>
+          <div class="card-meta"><div class="card-price">₹11,000 <span>/month</span></div></div>
+          <div class="badges"><span class="badge">1 BHK</span><span class="badge wifi">WiFi</span></div>
+          <button class="book-btn" onclick="bookHouse('Cozy 1 BHK Near Metro')">Book Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== LISTINGS PAGE ===================== -->
+<div id="page-listings" class="page">
+  <div class="section">
+    <div class="section-header">
+      <h2><i class="ti ti-list"></i> All listings</h2>
+    </div>
+    <div class="filter-bar">
+      <input type="text" placeholder="Search location..." />
+      <select>
+        <option>All BHK</option>
+        <option>1 BHK</option>
+        <option>2 BHK</option>
+        <option>3 BHK</option>
+      </select>
+      <select>
+        <option>All budgets</option>
+        <option>Under ₹10,000</option>
+        <option>₹10k – ₹20k</option>
+        <option>₹20k – ₹40k</option>
+      </select>
+      <select>
+        <option>Sort: Newest</option>
+        <option>Price: Low to High</option>
+        <option>Price: High to Low</option>
+      </select>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=400&q=80" alt="Spacious 2 BHK Flat"><span class="img-badge">Featured</span></div>
+        <div class="card-body"><div class="card-title">Spacious 2 BHK Flat</div><div class="card-loc"><i class="ti ti-map-pin"></i> Banjara Hills</div><div class="card-meta"><div class="card-price">₹18,000 <span>/month</span></div></div><div class="badges"><span class="badge">2 BHK</span><span class="badge wifi">WiFi</span></div><button class="book-btn" onclick="bookHouse('Spacious 2 BHK Flat')">Book Now</button></div>
+      </div>
+      <div class="card">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1560185127-6a9a6a6f99b7?w=400&q=80" alt="Modern 1 BHK Studio"><span class="img-badge">Popular</span></div>
+        <div class="card-body"><div class="card-title">Modern 1 BHK Studio</div><div class="card-loc"><i class="ti ti-map-pin"></i> Madhapur</div><div class="card-meta"><div class="card-price">₹9,500 <span>/month</span></div></div><div class="badges"><span class="badge">1 BHK</span></div><button class="book-btn" onclick="bookHouse('Modern 1 BHK Studio')">Book Now</button></div>
+      </div>
+      <div class="card">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=400&q=80" alt="3 BHK with Terrace"><span class="img-badge">Premium</span></div>
+        <div class="card-body"><div class="card-title">3 BHK with Terrace</div><div class="card-loc"><i class="ti ti-map-pin"></i> Jubilee Hills</div><div class="card-meta"><div class="card-price">₹32,000 <span>/month</span></div></div><div class="badges"><span class="badge">3 BHK</span><span class="badge park">Parking</span></div><button class="book-btn" onclick="bookHouse('3 BHK with Terrace')">Book Now</button></div>
+      </div>
+      <div class="card">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=400&q=80" alt="Cozy 1 BHK Near Metro"><span class="img-badge">New</span></div>
+        <div class="card-body"><div class="card-title">Cozy 1 BHK Near Metro</div><div class="card-loc"><i class="ti ti-map-pin"></i> Hitech City</div><div class="card-meta"><div class="card-price">₹11,000 <span>/month</span></div></div><div class="badges"><span class="badge">1 BHK</span></div><button class="book-btn" onclick="bookHouse('Cozy 1 BHK Near Metro')">Book Now</button></div>
+      </div>
+      <div class="card">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400&q=80" alt="2 BHK Gated Community"><span class="img-badge">Verified</span></div>
+        <div class="card-body"><div class="card-title">2 BHK Gated Community</div><div class="card-loc"><i class="ti ti-map-pin"></i> Gachibowli</div><div class="card-meta"><div class="card-price">₹22,000 <span>/month</span></div></div><div class="badges"><span class="badge">2 BHK</span><span class="badge park">Parking</span></div><button class="book-btn" onclick="bookHouse('2 BHK Gated Community')">Book Now</button></div>
+      </div>
+      <div class="card">
+        <div class="card-img"><img src="https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=400&q=80" alt="Premium 3 BHK Flat"><span class="img-badge">Premium</span></div>
+        <div class="card-body"><div class="card-title">Premium 3 BHK Flat</div><div class="card-loc"><i class="ti ti-map-pin"></i> Kondapur</div><div class="card-meta"><div class="card-price">₹28,000 <span>/month</span></div></div><div class="badges"><span class="badge">3 BHK</span><span class="badge wifi">WiFi</span><span class="badge park">Parking</span></div><button class="book-btn" onclick="bookHouse('Premium 3 BHK Flat')">Book Now</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== AI SUGGEST PAGE ===================== -->
+<div id="page-ai" class="page">
+  <div class="section">
+    <div class="ai-box">
+      <div class="ai-header">
+        <div class="ai-icon"><i class="ti ti-cpu"></i></div>
+        <div class="ai-header-text">
+          <h3>AI house recommendation</h3>
+          <p>Tell us your preferences and our AI will find the best matching houses for you</p>
+        </div>
+      </div>
+      <div class="ai-form">
+        <div>
+          <label>Location preference</label>
+          <select id="ai-loc">
+            <option>Any location</option>
+            <option>Banjara Hills</option>
+            <option>Madhapur</option>
+            <option>Hitech City</option>
+            <option>Jubilee Hills</option>
+            <option>Gachibowli</option>
+            <option>Kondapur</option>
+          </select>
+        </div>
+        <div>
+          <label>Monthly budget</label>
+          <select id="ai-budget">
+            <option>Under ₹10,000</option>
+            <option>₹10,000 – ₹20,000</option>
+            <option>₹20,000 – ₹40,000</option>
+            <option>Above ₹40,000</option>
+          </select>
+        </div>
+        <div>
+          <label>BHK required</label>
+          <select id="ai-bhk">
+            <option>1 BHK</option>
+            <option>2 BHK</option>
+            <option>3 BHK</option>
+          </select>
+        </div>
+        <div>
+          <label>Must-have amenity</label>
+          <select id="ai-amenity">
+            <option>WiFi</option>
+            <option>Parking</option>
+            <option>Both</option>
+            <option>None</option>
+          </select>
+        </div>
+      </div>
+      <button class="ai-btn" onclick="runAI()">
+        <i class="ti ti-sparkles"></i> Find matching houses
+      </button>
+      <div class="ai-result" id="ai-result">
+        <div class="ai-result-title">Top matches based on your preferences</div>
+        <div class="ai-cards" id="ai-cards"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== POST HOUSE PAGE ===================== -->
+<div id="page-post" class="page">
+  <div class="section">
+    <div class="form-box">
+      <h3><i class="ti ti-plus"></i> Post a new house</h3>
+      <div class="form-group">
+        <label>House title</label>
+        <input type="text" placeholder="e.g. Spacious 2 BHK near Metro" />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Location</label>
+          <select>
+            <option>Banjara Hills</option>
+            <option>Madhapur</option>
+            <option>Hitech City</option>
+            <option>Jubilee Hills</option>
+            <option>Gachibowli</option>
+            <option>Kondapur</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>BHK type</label>
+          <select>
+            <option>1 BHK</option>
+            <option>2 BHK</option>
+            <option>3 BHK</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Monthly rent (₹)</label>
+          <input type="number" placeholder="e.g. 15000" />
+        </div>
+        <div class="form-group">
+          <label>Deposit amount (₹)</label>
+          <input type="number" placeholder="e.g. 50000" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Amenities</label>
+        <select>
+          <option>WiFi</option>
+          <option>Parking</option>
+          <option>WiFi + Parking</option>
+          <option>None</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea rows="3" placeholder="Describe your property..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Owner contact number</label>
+        <input type="text" placeholder="e.g. 9876543210" />
+      </div>
+      <button class="submit-btn" onclick="postHouse()">
+        <i class="ti ti-check"></i> Submit listing
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DASHBOARD PAGE ===================== -->
+<div id="page-dashboard" class="page">
+  <div class="section">
+    <div class="section-header">
+      <h2><i class="ti ti-layout-dashboard"></i> My dashboard</h2>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="booking-count">0</div><div class="stat-label">Active bookings</div></div>
+      <div class="stat"><div class="stat-num">5</div><div class="stat-label">Saved houses</div></div>
+      <div class="stat"><div class="stat-num">3</div><div class="stat-label">AI searches done</div></div>
+    </div>
+
+    <div class="section-header">
+      <h2><i class="ti ti-calendar"></i> My bookings</h2>
+    </div>
+    <div class="cards" id="booking-list">
+      <p style="color:#777;font-size:14px;padding:1rem 0">No bookings yet. Browse listings and click "Book Now"!</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div id="page-login" class="page">
+  <div class="auth-box">
+    <h3><i class="ti ti-user" style="color:#1D9E75"></i> Welcome to RentEasy</h3>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuth('login-form','reg-form',this)">Login</div>
+      <div class="auth-tab" onclick="switchAuth('reg-form','login-form',this)">Register</div>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label>Email</label><input type="email" placeholder="you@email.com" /></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="Enter password" /></div>
+      <button class="submit-btn" style="width:100%;justify-content:center" onclick="showToast('Logged in successfully!')">
+        <i class="ti ti-login"></i> Login
+      </button>
+    </div>
+    <div id="reg-form" style="display:none">
+      <div class="form-group"><label>Full name</label><input type="text" placeholder="Your name" /></div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="you@email.com" /></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="Create password" /></div>
+      <div class="form-group">
+        <label>I am a</label>
+        <select><option>Tenant (looking for house)</option><option>Owner (posting a house)</option></select>
+      </div>
+      <button class="submit-btn" style="width:100%;justify-content:center" onclick="showToast('Account created successfully!')">
+        <i class="ti ti-user-plus"></i> Register
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var bookings = [];
+
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+  }
+
+  function bookHouse(name) {
+    bookings.push(name);
+    document.getElementById('booking-count').textContent = bookings.length;
+    var list = document.getElementById('booking-list');
+    var colors = ['green','blue','amber','pink'];
+    var icons = ['ti-building','ti-home','ti-building-skyscraper','ti-home-2'];
+    var idx = bookings.length - 1;
+    var color = colors[idx % colors.length];
+    var icon = icons[idx % icons.length];
+    var today = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+    if (bookings.length === 1) list.innerHTML = '';
+    list.innerHTML += '<div class="card"><div class="card-img ' + color + '"><i class="ti ' + icon + '" style="font-size:44px"></i></div><div class="card-body"><div class="card-title">' + name + '</div><div class="card-loc"><i class="ti ti-calendar"></i> Booked: ' + today + '</div><div class="badges"><span class="badge active-badge">Active</span></div></div></div>';
+    showToast('Booking confirmed for ' + name + '!');
+  }
+
+  function runAI() {
+    var loc = document.getElementById('ai-loc').value;
+    var bhk = document.getElementById('ai-bhk').value;
+    var allHouses = [
+      { name: 'Spacious 2 BHK Flat',    loc: 'Banjara Hills', price: '₹18,000', bhk: '2 BHK', match: 97 },
+      { name: 'Modern 1 BHK Studio',     loc: 'Madhapur',      price: '₹9,500',  bhk: '1 BHK', match: 91 },
+      { name: '3 BHK with Terrace',      loc: 'Jubilee Hills', price: '₹32,000', bhk: '3 BHK', match: 85 },
+      { name: 'Cozy 1 BHK Near Metro',   loc: 'Hitech City',   price: '₹11,000', bhk: '1 BHK', match: 88 },
+      { name: '2 BHK Gated Community',   loc: 'Gachibowli',    price: '₹22,000', bhk: '2 BHK', match: 93 },
+      { name: 'Premium 3 BHK Flat',      loc: 'Kondapur',      price: '₹28,000', bhk: '3 BHK', match: 79 },
+    ];
+    var results = allHouses.filter(function(h) {
+      if (h.bhk !== bhk) return false;
+      if (loc !== 'Any location' && h.loc !== loc) return false;
+      return true;
+    });
+    if (results.length === 0) results = allHouses.slice(0, 3);
+    results = results.slice(0, 3);
+    var container = document.getElementById('ai-cards');
+    container.innerHTML = results.map(function(h) {
+      return '<div class="ai-card"><div class="ai-card-name">' + h.name + '</div><div class="ai-card-loc"><i class="ti ti-map-pin"></i> ' + h.loc + '</div><div class="ai-card-price">' + h.price + '/month</div><div class="match-bar"><div class="match-fill" style="width:' + h.match + '%"></div></div><div class="match-label">' + h.match + '% match</div></div>';
+    }).join('');
+    document.getElementById('ai-result').classList.add('show');
+  }
+
+  function postHouse() {
+    showToast('Your house listing has been submitted!');
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 3000);
+  }
+
+  function switchAuth(showId, hideId, el) {
+    document.getElementById(showId).style.display = 'block';
+    document.getElementById(hideId).style.display = 'none';
+    document.querySelectorAll('.auth-tab').forEach(function(t) { t.classList.remove('active'); });
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>
